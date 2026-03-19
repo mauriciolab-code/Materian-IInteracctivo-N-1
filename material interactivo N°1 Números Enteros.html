@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio de Números Enteros</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --bad: #b91c1c;
+      --bad-soft: #fee2e2;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --shadow: 0 12px 30px rgba(37, 99, 235, 0.12);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #eef4ff 0%, var(--bg) 100%);
+      color: var(--ink);
+    }
+
+    .wrap {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 60%, #60a5fa 100%);
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.9rem, 3vw, 3rem);
+      line-height: 1.1;
+    }
+
+    .hero p {
+      margin: 8px 0;
+      max-width: 780px;
+      font-size: 1rem;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .pill {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 10px 14px;
+      border-radius: 999px;
+      font-size: 0.95rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+      margin-bottom: 18px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 1.45rem;
+    }
+
+    h3 {
+      margin: 0 0 10px;
+      font-size: 1.1rem;
+    }
+
+    .controls, .choices, .levels {
+      display: grid;
+      gap: 10px;
+    }
+
+    .controls {
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      margin-bottom: 16px;
+    }
+
+    .levels {
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      margin-bottom: 16px;
+    }
+
+    button {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 14px;
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.98rem;
+      transition: transform 0.15s ease, filter 0.15s ease, background 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); filter: brightness(1.02); }
+    button:active { transform: translateY(0); }
+
+    .btn-main { background: var(--primary); color: white; }
+    .btn-soft { background: var(--primary-soft); color: #1d4ed8; }
+    .btn-ok { background: var(--ok); color: white; }
+    .btn-warn { background: #f59e0b; color: #4a2d00; }
+    .btn-ghost { background: #eef2ff; color: #3730a3; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #eef2ff;
+      color: #3730a3;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 0.93rem;
+      margin: 4px 8px 4px 0;
+    }
+
+    .status {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .question-box {
+      background: #f8fafc;
+      border: 2px dashed #bfdbfe;
+      border-radius: 18px;
+      padding: 24px;
+      text-align: center;
+      margin: 16px 0;
+    }
+
+    .question-label {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+    }
+
+    .question {
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin: 6px 0 0;
+    }
+
+    .answer-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: center;
+      margin-top: 12px;
+    }
+
+    input[type="number"] {
+      width: 180px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 2px solid #cbd5e1;
+      font-size: 1.2rem;
+      text-align: center;
+      font-weight: 700;
+      background: white;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      border-radius: 16px;
+      padding: 14px 16px;
+      min-height: 58px;
+      line-height: 1.45;
+      font-size: 1rem;
+    }
+
+    .feedback.ok { background: var(--ok-soft); color: var(--ok); }
+    .feedback.bad { background: var(--bad-soft); color: var(--bad); }
+    .feedback.tip { background: var(--warn-soft); color: var(--warn); }
+
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .rule-card {
+      border-radius: 18px;
+      padding: 16px;
+      background: #f8fafc;
+      border: 1px solid #dbeafe;
+    }
+
+    .rule-card h4 {
+      margin: 0 0 8px;
+      font-size: 1rem;
+      color: #1d4ed8;
+    }
+
+    .rule-card p {
+      margin: 0;
+      color: #334155;
+      line-height: 1.45;
+    }
+
+    .choices {
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      margin-top: 14px;
+    }
+
+    .choice {
+      background: #eff6ff;
+      color: #1e40af;
+      border: 2px solid transparent;
+      min-height: 62px;
+    }
+
+    .choice.correct { background: #dcfce7; color: #166534; border-color: #22c55e; }
+    .choice.wrong { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+
+    .footer-note {
+      font-size: 0.95rem;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 18px;
+    }
+
+    .hidden { display: none; }
+
+    .celebration {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #7c3aed;
+      margin-top: 12px;
+    }
+
+    .small {
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .progress {
+      height: 14px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0 4px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #60a5fa);
+      transition: width 0.3s ease;
+    }
+
+    .credit {
+      text-align: center;
+      color: #64748b;
+      font-size: 0.9rem;
+      padding: 6px 0 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="hero">
+      <h1>Laboratorio interactivo de números enteros</h1>
+      <p>Explora, practica y domina la suma, resta, multiplicación y división de números enteros con actividades dinámicas, retroalimentación inmediata y desafíos entretenidos.</p>
+      <p>Este material funciona en un solo archivo y se puede compartir fácilmente por Classroom.</p>
+      <div class="pill-row">
+        <div class="pill">✅ Portable</div>
+        <div class="pill">✅ Funciona sin internet</div>
+        <div class="pill">✅ Retroalimentación inmediata</div>
+        <div class="pill">✅ Ideal para 7° y 8° básico</div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <main>
+        <section class="card">
+          <h2>Configura tu misión</h2>
+          <div class="controls" id="modeButtons">
+            <button class="btn-soft" data-mode="sum">➕ Suma</button>
+            <button class="btn-soft" data-mode="sub">➖ Resta</button>
+            <button class="btn-soft" data-mode="mul">✖️ Multiplicación</button>
+            <button class="btn-soft" data-mode="div">➗ División</button>
+            <button class="btn-main" data-mode="mix">🎯 Modo mixto</button>
+          </div>
+
+          <div class="levels" id="levelButtons">
+            <button class="btn-ghost" data-level="basic">Nivel básico</button>
+            <button class="btn-ghost" data-level="middle">Nivel medio</button>
+            <button class="btn-warn" data-level="challenge">Nivel desafío</button>
+          </div>
+
+          <div class="status">
+            <span class="badge">Modo: <strong id="modeLabel">Mixto</strong></span>
+            <span class="badge">Nivel: <strong id="levelLabel">Medio</strong></span>
+            <span class="badge">Puntaje: <strong id="score">0</strong></span>
+            <span class="badge">Racha: <strong id="streak">0</strong></span>
+            <span class="badge">Pregunta: <strong id="count">1</strong>/10</span>
+          </div>
+
+          <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+          <div class="small">Completa 10 preguntas. Ganas 10 puntos por respuesta correcta y un bono por racha.</div>
+
+          <div class="question-box">
+            <div class="question-label" id="instruction">Resuelve la operación</div>
+            <div class="question" id="question">(-6) + (+2)</div>
+            <div class="answer-row" id="numericArea">
+              <input type="number" id="answerInput" placeholder="Escribe tu respuesta" />
+              <button class="btn-ok" id="checkBtn">Revisar</button>
+              <button class="btn-soft" id="nextBtn">Siguiente</button>
+            </div>
+            <div class="choices hidden" id="choiceArea"></div>
+            <div class="feedback tip" id="feedback">Selecciona un modo y comienza a practicar.</div>
+            <div class="celebration" id="celebration"></div>
+          </div>
+
+          <div class="controls">
+            <button class="btn-main" id="newRoundBtn">🔄 Nueva ronda</button>
+            <button class="btn-soft" id="hintBtn">💡 Mostrar pista</button>
+            <button class="btn-soft" id="toggleChoicesBtn">🧩 Activar opción múltiple</button>
+          </div>
+
+          <p class="footer-note">
+            Sugerencia didáctica: primero trabaja por operación y después usa el modo mixto para fortalecer la elección de procedimiento y la regla de signos.
+          </p>
+        </section>
+      </main>
+
+      <aside>
+        <section class="card">
+          <h2>Recordatorio rápido</h2>
+          <div class="mini-grid">
+            <div class="rule-card">
+              <h4>➕ Suma de enteros</h4>
+              <p>Si tienen el mismo signo, se suman y se conserva el signo. Si tienen distinto signo, se restan y queda el signo del número con mayor valor absoluto.</p>
+            </div>
+            <div class="rule-card">
+              <h4>➖ Resta de enteros</h4>
+              <p>Restar un entero es sumar su opuesto. Ejemplo: 7 - (-3) = 7 + 3.</p>
+            </div>
+            <div class="rule-card">
+              <h4>✖️ Multiplicación</h4>
+              <p>Signos iguales dan positivo. Signos distintos dan negativo.</p>
+            </div>
+            <div class="rule-card">
+              <h4>➗ División</h4>
+              <p>Se aplica la misma regla de signos que en la multiplicación. En este juego, todas las divisiones tienen resultado entero.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2>Metas de aprendizaje</h2>
+          <ul>
+            <li>Reconocer y aplicar reglas de signos.</li>
+            <li>Resolver operaciones con enteros en forma precisa.</li>
+            <li>Elegir procedimientos adecuados según la operación.</li>
+            <li>Fortalecer cálculo mental y control del error.</li>
+          </ul>
+        </section>
+
+        <section class="card">
+          <h2>Uso sugerido en clase</h2>
+          <ol>
+            <li>Calentamiento con modo suma o resta.</li>
+            <li>Práctica guiada con multiplicación y división.</li>
+            <li>Competencia amistosa con modo mixto.</li>
+            <li>Cierre con reflexión sobre errores frecuentes.</li>
+          </ol>
+        </section>
+      </aside>
+    </div>
+
+    <div class="credit">Material listo para compartir por Classroom • Archivo único en formato HTML</div>
+  </div>
+
+  <script>
+    const state = {
+      mode: 'mix',
+      level: 'middle',
+      score: 0,
+      streak: 0,
+      count: 1,
+      total: 10,
+      current: null,
+      useChoices: false,
+      locked: false,
+    };
+
+    const modeNames = {
+      sum: 'Suma',
+      sub: 'Resta',
+      mul: 'Multiplicación',
+      div: 'División',
+      mix: 'Mixto'
+    };
+
+    const levelNames = {
+      basic: 'Básico',
+      middle: 'Medio',
+      challenge: 'Desafío'
+    };
+
+    const modeButtons = document.querySelectorAll('#modeButtons button');
+    const levelButtons = document.querySelectorAll('#levelButtons button');
+    const modeLabel = document.getElementById('modeLabel');
+    const levelLabel = document.getElementById('levelLabel');
+    const scoreEl = document.getElementById('score');
+    const streakEl = document.getElementById('streak');
+    const countEl = document.getElementById('count');
+    const progressBar = document.getElementById('progressBar');
+    const questionEl = document.getElementById('question');
+    const feedbackEl = document.getElementById('feedback');
+    const celebrationEl = document.getElementById('celebration');
+    const inputEl = document.getElementById('answerInput');
+    const choiceArea = document.getElementById('choiceArea');
+    const numericArea = document.getElementById('numericArea');
+    const instructionEl = document.getElementById('instruction');
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function sample(arr) {
+      return arr[randInt(0, arr.length - 1)];
+    }
+
+    function shuffle(arr) {
+      return [...arr].sort(() => Math.random() - 0.5);
+    }
+
+    function rangesForLevel(level) {
+      if (level === 'basic') return { a: 12, b: 12 };
+      if (level === 'middle') return { a: 20, b: 15 };
+      return { a: 35, b: 20 };
+    }
+
+    function signedValue(limit) {
+      let n = randInt(-limit, limit);
+      while (n === 0) n = randInt(-limit, limit);
+      return n;
+    }
+
+    function createProblem() {
+      const mode = state.mode === 'mix'
+        ? sample(['sum', 'sub', 'mul', 'div'])
+        : state.mode;
+      const { a: maxA, b: maxB } = rangesForLevel(state.level);
+
+      let a, b, question, answer, tip;
+
+      if (mode === 'sum') {
+        a = signedValue(maxA);
+        b = signedValue(maxA);
+        answer = a + b;
+        question = `(${formatSigned(a)}) + (${formatSigned(b)})`;
+        tip = 'Observa los signos: si son iguales, suma y conserva el signo; si son distintos, resta y conserva el signo del mayor valor absoluto.';
+      }
+
+      if (mode === 'sub') {
+        a = signedValue(maxA);
+        b = signedValue(maxA);
+        answer = a - b;
+        question = `(${formatSigned(a)}) - (${formatSigned(b)})`;
+        tip = 'Recuerda: restar un número es sumar su opuesto.';
+      }
+
+      if (mode === 'mul') {
+        a = signedValue(maxB);
+        b = signedValue(maxB);
+        answer = a * b;
+        question = `(${formatSigned(a)}) × (${formatSigned(b)})`;
+        tip = 'Signos iguales dan positivo; signos distintos dan negativo.';
+      }
+
+      if (mode === 'div') {
+        b = signedValue(Math.max(2, Math.min(maxB, 10)));
+        const quotientLimit = state.level === 'basic' ? 6 : state.level === 'middle' ? 10 : 14;
+        const q = signedValue(quotientLimit);
+        a = b * q;
+        answer = q;
+        question = `(${formatSigned(a)}) ÷ (${formatSigned(b)})`;
+        tip = 'Primero determina el signo del resultado y luego divide los valores absolutos.';
+      }
+
+      return { mode, question, answer, tip };
+    }
+
+    function formatSigned(n) {
+      return n > 0 ? `+${n}` : `${n}`;
+    }
+
+    function updateStatus() {
+      modeLabel.textContent = modeNames[state.mode];
+      levelLabel.textContent = levelNames[state.level];
+      scoreEl.textContent = state.score;
+      streakEl.textContent = state.streak;
+      countEl.textContent = `${state.count}`;
+      progressBar.style.width = `${((state.count - 1) / state.total) * 100}%`;
+    }
+
+    function newQuestion() {
+      state.locked = false;
+      celebrationEl.textContent = '';
+      state.current = createProblem();
+      instructionEl.textContent = `Resuelve la operación de ${modeNames[state.current.mode].toLowerCase()}`;
+      questionEl.textContent = state.current.question;
+      feedbackEl.className = 'feedback tip';
+      feedbackEl.textContent = 'Piensa con calma y revisa los signos antes de responder.';
+      inputEl.value = '';
+      inputEl.focus();
+      renderChoices();
+      updateStatus();
+    }
+
+    function renderChoices() {
+      if (!state.useChoices) {
+        numericArea.classList.remove('hidden');
+        choiceArea.classList.add('hidden');
+        return;
+      }
+
+      numericArea.classList.add('hidden');
+      choiceArea.classList.remove('hidden');
+      const correct = state.current.answer;
+      const distractors = new Set();
+
+      while (distractors.size < 3) {
+        const offset = randInt(-8, 8);
+        const candidate = correct + (offset === 0 ? 3 : offset);
+        if (candidate !== correct) distractors.add(candidate);
+      }
+
+      const choices = shuffle([correct, ...distractors]);
+      choiceArea.innerHTML = '';
+      choices.forEach(value => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.textContent = value;
+        btn.onclick = () => checkAnswer(value, btn);
+        choiceArea.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(forcedValue = null, clickedBtn = null) {
+      if (state.locked) return;
+      const userAnswer = forcedValue !== null ? Number(forcedValue) : Number(inputEl.value);
+      if (Number.isNaN(userAnswer)) {
+        feedbackEl.className = 'feedback tip';
+        feedbackEl.textContent = 'Escribe una respuesta antes de revisar.';
+        return;
+      }
+
+      state.locked = true;
+      const correct = state.current.answer;
+      const isRight = userAnswer === correct;
+
+      if (isRight) {
+        state.streak += 1;
+        const bonus = state.streak >= 3 ? 5 : 0;
+        state.score += 10 + bonus;
+        feedbackEl.className = 'feedback ok';
+        feedbackEl.textContent = bonus > 0
+          ? `¡Muy bien! La respuesta correcta es ${correct}. Ganaste 10 puntos + 5 de bono por racha.`
+          : `¡Correcto! La respuesta es ${correct}.`;
+        if (state.streak === 5) celebrationEl.textContent = '🌟 ¡Excelente racha! Ya dominas muy bien esta operación.';
+        if (clickedBtn) clickedBtn.classList.add('correct');
+      } else {
+        state.streak = 0;
+        feedbackEl.className = 'feedback bad';
+        feedbackEl.textContent = `Respuesta incorrecta. La respuesta correcta es ${correct}. Pista: ${state.current.tip}`;
+        if (clickedBtn) clickedBtn.classList.add('wrong');
+        markCorrectChoice(correct);
+      }
+
+      if (!state.useChoices && inputEl.value !== '') {
+        inputEl.blur();
+      }
+
+      updateStatus();
+      progressBar.style.width = `${(state.count / state.total) * 100}%`;
+    }
+
+    function markCorrectChoice(correct) {
+      if (!state.useChoices) return;
+      [...choiceArea.children].forEach(btn => {
+        if (Number(btn.textContent) === correct) btn.classList.add('correct');
+      });
+    }
+
+    function nextQuestion() {
+      if (state.count >= state.total) {
+        endRound();
+        return;
+      }
+      state.count += 1;
+      newQuestion();
+    }
+
+    function endRound() {
+      const score = state.score;
+      let message = 'Buen trabajo. Sigue practicando para mejorar aún más.';
+      if (score >= 120) message = '🏆 ¡Excelente desempeño! Dominas muy bien las operaciones con enteros.';
+      else if (score >= 85) message = '🎉 Muy buen trabajo. Vas por un camino sólido.';
+      else if (score >= 60) message = '👍 Bien hecho. Ya tienes una base y puedes seguir reforzando.';
+
+      questionEl.textContent = 'Ronda completada';
+      instructionEl.textContent = 'Resultado final';
+      feedbackEl.className = 'feedback ok';
+      feedbackEl.textContent = `${message} Puntaje final: ${score} puntos.`;
+      celebrationEl.textContent = 'Presiona “Nueva ronda” para volver a jugar.';
+      state.locked = true;
+      numericArea.classList.remove('hidden');
+      choiceArea.classList.add('hidden');
+      progressBar.style.width = '100%';
+    }
+
+    function resetRound() {
+      state.score = 0;
+      state.streak = 0;
+      state.count = 1;
+      newQuestion();
+    }
+
+    modeButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        resetRound();
+      });
+    });
+
+    levelButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.level = btn.dataset.level;
+        resetRound();
+      });
+    });
+
+    document.getElementById('checkBtn').addEventListener('click', () => checkAnswer());
+    document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+    document.getElementById('newRoundBtn').addEventListener('click', resetRound);
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      feedbackEl.className = 'feedback tip';
+      feedbackEl.textContent = state.current ? state.current.tip : 'Primero inicia una ronda para recibir pistas.';
+    });
+
+    document.getElementById('toggleChoicesBtn').addEventListener('click', () => {
+      state.useChoices = !state.useChoices;
+      document.getElementById('toggleChoicesBtn').textContent = state.useChoices
+        ? '✍️ Activar respuesta escrita'
+        : '🧩 Activar opción múltiple';
+      renderChoices();
+      feedbackEl.className = 'feedback tip';
+      feedbackEl.textContent = state.useChoices
+        ? 'Modo opción múltiple activado. Selecciona una alternativa.'
+        : 'Modo respuesta escrita activado. Escribe el resultado.';
+    });
+
+    inputEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') checkAnswer();
+    });
+
+    resetRound();
+  </script>
+</body>
+</html>
